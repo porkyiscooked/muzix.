@@ -1,37 +1,20 @@
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
+let controller;
 
-let lenis;
-
-export function enableSmoothScroll() {
-  lenis = new Lenis({
-    autoRaf: true,
-    lerp: 0.1,
-    syncTouch: false,
-    // Leave input to the browser while the preloader locks the document.
-    virtualScroll: () => document.body.style.overflow !== 'hidden',
-  });
-
-  return () => {
-    lenis.destroy();
-    lenis = undefined;
-  };
+export function bindScroll(instance) {
+  controller = instance;
+  return () => { if (controller === instance) controller = undefined; };
 }
 
 export default function scrollToSection(target, behavior = 'smooth') {
-  const node = target === '#home' ? document.documentElement : document.getElementById(target.replace(/^#/, ''));
-  if (!node) return;
-  // Layout offsets ignore the small entrance transforms on section surfaces.
-  let top = 0;
-  for (let element = node; element; element = element.offsetParent) {
-    top += element.offsetTop;
-  }
-  const margin = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
-  const destination = Math.max(0, top - margin);
-  if (lenis) {
-    // Lazy routes can change the page height before ResizeObserver runs.
-    lenis.resize();
-    lenis.scrollTo(destination, { immediate: behavior === 'instant' });
+  const top = typeof target === 'number' || target === '#home';
+  const node = top ? null : document.getElementById(target.replace(/^#/, ''));
+  if (!node && !top) return;
+  const destination = node || (typeof target === 'number' ? target : 0);
+  if (controller) {
+    controller.resize();
+    controller.scrollTo(destination, { immediate: behavior === 'instant', force: true });
+  } else if (node) {
+    node.scrollIntoView({ behavior: 'instant', block: 'start' });
   } else {
     window.scrollTo({ top: destination, behavior: 'instant' });
   }

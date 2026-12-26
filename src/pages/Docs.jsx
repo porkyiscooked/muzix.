@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import scrollToSection from '../utils/scrollToSection';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown, FileText } from 'lucide-react';
-import useSimpleScrollMotion from '../hooks/useSimpleScrollMotion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Minus, Plus } from 'lucide-react';
+import { PageTransition } from '../components/motion/Effects';
 
 const docsContent = [
   {
@@ -133,125 +132,36 @@ const docsContent = [
 
 export default function Docs() {
   const location = useLocation();
-  const [openSection, setOpenSection] = useState('about');
-  const reducedMotion = useReducedMotion();
-  const simpleScrollMotion = useSimpleScrollMotion();
-  const stableMotion = reducedMotion || simpleScrollMotion;
+  return <DocumentSections key={location.key} target={location.state?.scrollTarget || location.hash} />;
+}
 
-  useEffect(() => {
-    const target = location.state?.scrollTarget;
-    if (!target) return;
-
-    const id = target.replace('#', '');
-    if (!docsContent.some((section) => section.id === id)) return;
-
-    let scrollFrame;
-    const frame = window.requestAnimationFrame(() => {
-      setOpenSection(id);
-      scrollFrame = window.requestAnimationFrame(() => {
-        scrollToSection(id);
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
-    };
-  }, [location.state]);
-
-  return (
-    <section className="idol-subpage idol-docs relative -mt-24 min-h-screen overflow-hidden px-5 pb-20 pt-36 sm:px-8 md:px-10 md:pt-40">
-      <div className="subpage-art" aria-hidden="true"><img src="/images/muzix-idol-concert.webp" alt="" /></div>
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mb-12 border-y border-[#f4f1ea]/15 py-10 lg:py-12">
-          <div className="min-w-0">
-            <div className="mb-8 flex items-center gap-4">
-              <img src="/images/muzix_new.png" alt="" className="h-12 w-12 object-contain" />
-              <p className="editorial-label text-xs uppercase text-accent-primary/78">D O C S&nbsp;&nbsp; /&nbsp;&nbsp; B O T</p>
-            </div>
-            <motion.h1
-              initial={stableMotion ? false : { opacity: 0, y: 24, filter: 'blur(10px)' }}
-              animate={stableMotion ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-              style={stableMotion ? { opacity: 1, y: 0, filter: 'none' } : undefined}
-              className="editorial-display break-words text-5xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-8xl lg:text-[6.6rem] xl:text-[7.2rem]"
-            >
-              Documentation.
-            </motion.h1>
-          </div>
-
-          <motion.div
-            initial={stableMotion ? false : { opacity: 0, y: 24 }}
-            animate={stableMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={stableMotion ? undefined : { delay: 0.08 }}
-            style={stableMotion ? { opacity: 1, y: 0 } : undefined}
-            className="mt-10 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(360px,0.55fr)] lg:items-start"
-          >
-            <p className="max-w-4xl text-2xl font-semibold leading-10 text-[#f4f1ea]/82 md:text-3xl md:leading-[3rem] lg:text-[2rem]">
-              Everything you need to run Muzix as a Discord music bot: commands, premium access, terms, privacy, and webplayer account notes.
-            </p>
-            <div className="grid grid-cols-2 gap-px border border-[#f4f1ea]/16 bg-[#f4f1ea]/16 text-xs font-black uppercase text-[#f4f1ea]/72 sm:grid-cols-4 lg:grid-cols-2">
-              {['/play', '/queue', '/filter', '/lyrics'].map((tag) => (
-                <span key={tag} className="bg-[#050505]/88 px-4 py-4">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="flex flex-col gap-5">
-          {docsContent.map((section, i) => (
-            <motion.div 
-              key={section.id}
-              id={section.id}
-              initial={stableMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={stableMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={stableMotion ? undefined : { once: true, margin: '-120px' }}
-              transition={stableMotion ? undefined : { delay: i * 0.1 }}
-              style={stableMotion ? { opacity: 1, y: 0 } : undefined}
-              className={`border backdrop-blur-2xl transition-all duration-500 ${
-                openSection === section.id 
-                  ? 'border-accent-primary/70 bg-[linear-gradient(145deg,rgba(255,59,48,0.18),rgba(5,5,5,0.94)_42%,rgba(5,5,5,0.82))] shadow-[0_28px_80px_rgba(255,59,48,0.16)]' 
-                  : 'border-[#f4f1ea]/14 bg-[#0d0d0d]/82 hover:border-accent-primary/50 hover:bg-[#141010]'
-              }`}
-            >
-              <button 
-                aria-expanded={openSection === section.id}
-                aria-controls={`docs-panel-${section.id}`}
-                onClick={() => setOpenSection(openSection === section.id ? null : section.id)}
-                className="flex w-full items-center justify-between gap-6 p-6 text-left md:p-8"
-              >
-                <span className="flex items-center gap-4">
-                  <FileText size={22} className="text-accent-primary" aria-hidden="true" />
-                  <span className="editorial-display text-2xl font-black uppercase tracking-normal text-white md:text-4xl">{section.title}</span>
-                </span>
-                <ChevronDown 
-                  size={32} 
-                  className={`shrink-0 text-accent-primary transition-transform duration-500 ${openSection === section.id ? 'rotate-180 drop-shadow-[0_0_8px_rgba(255,59,48,0.8)]' : ''}`} 
-                />
-              </button>
-
-              <AnimatePresence>
-                {openSection === section.id && (
-                  <motion.div
-                    id={`docs-panel-${section.id}`}
-                    className="overflow-hidden"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeInOut" }}
-                  >
-                    <div className="docs-copy px-6 pb-8 md:px-8">
-                      {section.content}
-                    </div>
-                  </motion.div>
-                )}
+function DocumentSections({ target }) {
+  const id = target?.replace('#', '');
+  const [open, setOpen] = useState(docsContent.some(section => section.id === id) ? id : 'about');
+  const reduced = useReducedMotion();
+  return <PageTransition>
+    <div className="docs wrap space">
+      <p className="meta kicker"><span />Muzix / Discord music bot</p>
+      <h1>Documentation</h1>
+      <div className="grid-main">
+        <p>Explore playback, commands, server setup, terms and privacy for Muzix and the Web Player.</p>
+        <div>{docsContent.map(section => (
+          <section id={section.id} key={section.id}>
+            <h2><button onClick={() => setOpen(open === section.id ? null : section.id)}
+              aria-expanded={open === section.id} aria-controls={'docs-panel-' + section.id}>
+              {section.title}{open === section.id ? <Minus /> : <Plus />}
+            </button></h2>
+            <div id={'docs-panel-' + section.id}>
+              <AnimatePresence initial={false}>
+                {open === section.id && <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.28 }} className="overflow-hidden">
+                  <div className="docs-copy">{section.content}</div>
+                </motion.div>}
               </AnimatePresence>
-            </motion.div>
-          ))}
-        </div>
+            </div>
+          </section>
+        ))}</div>
       </div>
-    </section>
-  );
+    </div>
+  </PageTransition>;
 }

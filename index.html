@@ -3,8 +3,22 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/images/muzix_new.png" />
+  <link rel="icon" type="image/webp" href="/images/muzix_new-sm.webp" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (location.pathname === '/') {
+      const hero = document.createElement('link');
+      hero.rel = 'preload';
+      hero.as = 'image';
+      hero.fetchPriority = 'high';
+      hero.href = '/images/muzix-hero-wave-sm.webp';
+      if (matchMedia('(min-width: 768px)').matches) {
+        hero.imageSrcset = '/images/muzix-hero-wave-sm.webp 580w, /images/muzix-hero-wave.webp 900w';
+        hero.imageSizes = '39vw';
+      }
+      document.head.append(hero);
+    }
+  </script>
   <title>Muzix | Discord Music Bot</title>
   <meta name="description" content="Muzix is a powerful Discord music bot with high-quality audio, playlists, music filters, autoplay and a web player." />
   <meta name="google-site-verification" content="gBnIv7bWPl7CtLNdxcxAiE2xN48bysPtP-aUo8MU1Zk" />

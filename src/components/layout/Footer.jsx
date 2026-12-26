@@ -1,25 +1,44 @@
-import { ArrowUp, ArrowUpRight, Heart } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { INVITE_URL, SUPPORT_URL } from '../home/editorialData';
+import { Link } from 'react-router-dom';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { INVITE_URL, WEBPLAYER_URL, SUPPORT_URL } from '../home/editorialData';
+import { AnimatedLink, MagneticButton, MaskedImageReveal } from '../motion/Effects';
 import scrollToSection from '../../utils/scrollToSection';
 
-const columns = [
-  { title: 'Explore', links: [['Home', '/', '#home'], ['About', '/', '#about'], ['Sound guide', '/', '#sound-guide'], ['Commands', '/', '#features'], ['Premium', '/premium'], ['Docs', '/docs']] },
-  { title: 'The setlist', links: [['High-quality playback', '/', '#sound-guide'], ['Smart queue', '/', '#overlap'], ['Audio filters', '/', '#features'], ['Lyrics', '/', '#features'], ['Autoplay', '/', '#timeline']] },
-  { title: 'Stay close', links: [['Hollow Hearts', SUPPORT_URL], ['Vote on Top.gg', 'https://top.gg/bot/1328272164423729233/vote'], ['Invite Bot', INVITE_URL]] },
-];
-
 export default function Footer() {
-  const location = useLocation();
-  const reduced = useReducedMotion();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const scrollProgress = useTransform(() => scrollYProgress.get());
-  const progress = useSpring(scrollProgress, { stiffness: 85, damping: 28, mass: 0.5 });
-  // Cover most of the distance early, then settle gently as the footer fills the view.
-  const y = useTransform(progress, value => 96 * Math.pow(1 - Math.max(0, Math.min(1, value)), 3));
-  const opacity = useTransform(progress, [0, 0.55, 1], [0.65, 1, 1]);
-  return <footer ref={ref} className="idol-footer"><motion.div style={reduced ? undefined : { y, opacity }}><div className="footer-top"><div><Link to="/" className="footer-brand"><img src="/images/muzix_new.png" width="34" height="34" alt="" /> Muzix</Link><p>A little music.<br />A little magic.<br />A whole lot of us.</p><Heart size={24} /></div>{columns.map(column => <nav key={column.title} aria-label={column.title}><h2>{column.title}</h2>{column.links.map(([label, href, target]) => href.startsWith('http') ? <a key={label} href={href} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={14} /></a> : <Link key={label} to={href} state={target ? { scrollTarget: target } : undefined} onClick={event => { if (target && location.pathname === '/' && !event.metaKey && !event.ctrlKey) { event.preventDefault(); scrollToSection(target); } }}>{label}</Link>)}</nav>)}</div><div className="footer-signoff"><span>Made for listening. Together.</span><button aria-label="Back to top" title="Back to top" onClick={() => scrollToSection('#home')}><ArrowUp size={22} /></button></div><div className="footer-wordmark" aria-hidden="true">MUZIX<span>*</span></div><div className="footer-legal"><span>{new Date().getFullYear()} Muzix. All rights reserved.</span><span>Developed by Sam</span><div><Link to="/docs" state={{ scrollTarget: '#terms' }}>Terms</Link><Link to="/docs" state={{ scrollTarget: '#privacy' }}>Privacy Policy</Link></div></div></motion.div></footer>;
+  return <footer className="site-footer night" id="timeline">
+    <div className="wrap">
+      <div className="closing grid-main">
+        <div>
+          <h2>Bring music<br />to <em>your server.</em></h2>
+          <div className="actions">
+            <MagneticButton href={INVITE_URL} target="_blank" rel="noreferrer">Add to Discord <ArrowUpRight size={20} /></MagneticButton>
+            <AnimatedLink external href={WEBPLAYER_URL}>Open Web Player</AnimatedLink>
+          </div>
+        </div>
+        <img src="/images/muzix-logo-hug-sm.webp" width="560" height="560" alt="Muzix hugging the crimson logo beside a blue record" loading="lazy" />
+      </div>
+      <div className="foot-grid">
+        <nav aria-label="Product"><h3>Product</h3>
+          <Link to="/" state={{ scrollTarget: '#features' }}>Commands</Link>
+          <Link to="/premium">Premium</Link><Link to="/docs">Documentation</Link>
+          <AnimatedLink external href={WEBPLAYER_URL}>Web Player</AnimatedLink>
+        </nav>
+        <nav aria-label="Community"><h3>Community</h3>
+          <AnimatedLink external href={SUPPORT_URL}>Support Server</AnimatedLink>
+          <AnimatedLink external href="https://top.gg/bot/1328272164423729233/vote">Vote on Top.gg</AnimatedLink>
+        </nav>
+        <nav aria-label="Legal"><h3>Legal</h3>
+          <Link to="/docs" state={{ scrollTarget: '#terms' }}>Terms of Service</Link>
+          <Link to="/docs" state={{ scrollTarget: '#privacy' }}>Privacy Policy</Link>
+        </nav>
+        <div className="credit" id="creator"><button onClick={() => {
+          scrollToSection('#home');
+          document.querySelector('.brand')?.focus({ preventScroll: true });
+        }}>Back to top <ArrowUp size={18} /></button><p>Developed by<br /><strong>Subhajit Sardar</strong></p></div>
+      </div>
+      <MaskedImageReveal className="mast-type"><svg aria-hidden="true" viewBox="0 0 1000 218">
+        <text x="10" y="207" textLength="980" lengthAdjust="spacingAndGlyphs" fontSize="280" fontWeight="850" fill="currentColor">MUZIX</text>
+      </svg></MaskedImageReveal>
+    </div>
+  </footer>;
 }
