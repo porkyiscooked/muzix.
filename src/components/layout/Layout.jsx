@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom';
 import { useLayoutEffect } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import ShaderGradientBackground from '../home/ShaderGradientBackground';
+import { enableSmoothScroll } from '../../utils/scrollToSection';
 import '../../styles/anime-theme.css';
 
 export default function Layout({ children }) {
@@ -13,6 +14,10 @@ export default function Layout({ children }) {
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
+
+  useLayoutEffect(() => {
+    if (!reducedMotion) return enableSmoothScroll();
+  }, [location.pathname, reducedMotion]);
 
   return (
     <div className="anime-app relative isolate min-h-screen flex flex-col">

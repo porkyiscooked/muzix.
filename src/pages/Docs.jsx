@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import scrollToSection from '../utils/scrollToSection';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown, FileText } from 'lucide-react';
 import useSimpleScrollMotion from '../hooks/useSimpleScrollMotion';
@@ -148,7 +149,7 @@ export default function Docs() {
     const frame = window.requestAnimationFrame(() => {
       setOpenSection(id);
       scrollFrame = window.requestAnimationFrame(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollToSection(id);
       });
     });
 

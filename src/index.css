@@ -27,7 +27,7 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     overflow-x: hidden;
     -ms-overflow-style: none;
     scrollbar-width: none;

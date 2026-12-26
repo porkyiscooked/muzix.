@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Check, Headphones } from 'lucide-react';
 import useSimpleScrollMotion from '../hooks/useSimpleScrollMotion';
+import scrollToSection from '../utils/scrollToSection';
 import { SUPPORT_URL } from '../components/home/editorialData';
 
 const durations = ['Weekly', 'Monthly', 'Yearly', 'Lifetime'];
@@ -25,7 +26,7 @@ export default function Premium() {
   useEffect(() => {
     if (!location.hash) return;
     const frame = requestAnimationFrame(() => {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      scrollToSection(location.hash, 'instant');
       window.history.replaceState(window.history.state, '', location.pathname + location.search);
     });
     return () => cancelAnimationFrame(frame);
@@ -34,7 +35,7 @@ export default function Premium() {
   function showPurchaseSteps() {
     const section = document.getElementById('how-to-buy');
     section?.focus({ preventScroll: true });
-    section?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
+    scrollToSection('#how-to-buy');
   }
 
   return (

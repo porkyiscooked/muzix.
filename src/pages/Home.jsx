@@ -9,7 +9,7 @@ export default function Home() {
     const target = location.state?.scrollTarget || location.hash;
     if (!target) return;
     const frame = requestAnimationFrame(() => {
-      scrollToSection(target);
+      scrollToSection(target, 'instant');
       if (location.hash) window.history.replaceState(window.history.state, '', location.pathname);
     });
     return () => cancelAnimationFrame(frame);

@@ -62,7 +62,7 @@ function Navigation() {
         </button>
         <AnimatePresence>
           {isOpen && (
-            <motion.nav id="muzix-navigation" aria-label="Main" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }} className="studio-menu-panel">
+            <motion.nav data-lenis-prevent="" id="muzix-navigation" aria-label="Main" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }} className="studio-menu-panel">
               <div className="studio-menu-links">
                 {navLinks.map((link, index) => (
                   <motion.div key={link.name} initial={reducedMotion ? false : { opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: reducedMotion ? 0 : index * 0.035, duration: 0.28 }}>
