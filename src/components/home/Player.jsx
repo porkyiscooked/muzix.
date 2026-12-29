@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, ListMusic, SkipBack, SkipForward, Pause, Play, Hash, ArrowUpToLine } from 'lucide-react';
+import { Heart, ListMusic, SkipBack, SkipForward, Pause, Play, Hash, ArrowUpToLine, ArrowUpRight } from 'lucide-react';
 import { AnimatedList } from '../ui/Magic';
 import { useDemo, time, tracks } from './demo';
 
@@ -24,24 +24,27 @@ function Control({ label, children, ...props }) {
 }
 
 export function Player({ compact = false }) {
-  const { track, elapsed, playing, order, saved, send } = useDemo();
+  const { track, elapsed, playing, order, saved, send, error } = useDemo();
+  const label = (playing ? 'Pause ' : 'Play ') + (track.audio ? track.name : 'demo');
   const [queue, setQueue] = useState(false);
   const favourite = saved.includes(order[0]);
   return <div className={compact ? 'chat-player' : 'deck'}>
     {compact && <>
-      <div className="channel"><Hash size={17} />music <span className="meta">Silent demo</span></div>
-      <div className="chat-log"><span className="user">You</span><code>/play</code> <span>Midnight Drive</span></div>
+      <div className="channel"><Hash size={17} />music <span className="meta">{track.audio ? 'Featured track' : 'Silent demo'}</span></div>
+      <div className="chat-log"><span className="user">You</span><code>/play</code> <span>{track.name}</span></div>
       <div className="bot-response"><img width="24" height="24" src="/images/muzix_new-sm.webp" alt="" />Muzix <small>APP</small></div>
     </>}
     <div className="track">
-      <img src={track.image} alt="" width="540" height="540" loading={compact ? 'eager' : 'lazy'} />
+      <img src={track.image} alt={track.name + ' cover'} width="540" height="540" loading={compact ? 'eager' : 'lazy'} />
       <div className="track-info">
-        {!compact && <span className="meta">Now playing</span>}
-        <strong>{track.name}</strong><small>{track.artist}</small>
+        {!compact && <span className="meta">{track.audio ? 'Featured track' : 'Silent demo'}</span>}
+        <strong>{track.name}</strong><small>{track.artistUrl
+          ? <a href={track.artistUrl} target="_blank" rel="noreferrer">{track.artist} <ArrowUpRight size={13} /></a>
+          : track.artist}</small>
         {!compact && <Waveform ratio={elapsed / track.length} />}
       </div>
       {compact && <div className="controls">
-        <Control label={playing ? 'Pause demo' : 'Play demo'} onClick={() => send('toggle')}>{playing ? <Pause /> : <Play />}</Control>
+        <Control label={label} onClick={() => send('toggle')}>{playing ? <Pause /> : <Play />}</Control>
         <Control label="Skip track" onClick={() => send('next')}><SkipForward /></Control>
         <Control label="Queue" aria-expanded={queue} onClick={() => setQueue(!queue)}><ListMusic /></Control>
       </div>}
@@ -51,10 +54,15 @@ export function Player({ compact = false }) {
         aria-valuetext={time(elapsed) + ' of ' + time(track.length)} style={{ '--progress': elapsed / track.length * 100 + '%' }}
         onChange={event => send('seek', Number(event.target.value))} />
       <time>{time(track.length)}</time></div>
+    {error && <p role="alert">Playback unavailable. Try again or open a streaming service.</p>}
+    {compact && track.links && <nav className="stream-links" aria-label={'Listen to ' + track.name}>
+      {Object.entries(track.links).map(([name, url]) =>
+        <a key={name} href={url} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={14} /></a>)}
+    </nav>}
     {compact && queue && <Queue />}
     {!compact && <div className="controls">
       <Control label="Previous track" onClick={() => send('previous')}><SkipBack /></Control>
-      <Control label={playing ? 'Pause demo' : 'Play demo'} onClick={() => send('toggle')}>{playing ? <Pause /> : <Play />}</Control>
+      <Control label={label} onClick={() => send('toggle')}>{playing ? <Pause /> : <Play />}</Control>
       <Control label="Next track" onClick={() => send('next')}><SkipForward /></Control>
       <Control label="Favourite track" aria-pressed={favourite} onClick={() => send('save')}><Heart fill={favourite ? 'currentColor' : 'none'} /></Control>
     </div>}

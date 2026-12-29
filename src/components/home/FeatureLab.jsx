@@ -4,6 +4,7 @@ import { ArrowRight, ListRestart, Pause, Play } from 'lucide-react';
 import { BentoGrid, BentoCard } from '../ui/Magic';
 import { tracks, useDemo } from './demo';
 import { Player, Queue } from './Player';
+import SyncedLyrics from './SyncedLyrics';
 
 const presets = { 'Bass boost': [10, 8, 3, 0, -2], Nightcore: [-2, 0, 3, 7, 9], Vaporwave: [4, 3, 0, -3, -8] };
 const bands = ['60 Hz', '250 Hz', '1 kHz', '4 kHz', '16 kHz'];
@@ -35,13 +36,13 @@ function Playlists() {
 }
 
 export default function FeatureLab({ labRef }) {
-  const { elapsed, track, autoplay, playing, order, send } = useDemo();
+  const { elapsed, track, autoplay, playing, order, send, audioProps } = useDemo();
   const next = tracks[order[1]];
-  const activeLine = Math.floor(elapsed / 4) % track.lines.length;
+  const activeLine = track.lines ? Math.floor(elapsed / 4) % track.lines.length : 0;
   return <section ref={labRef} id="sound-guide" className="wrap space lab">
     <div className="section-title">
       <h2>Everything you need.<br /><em>One voice channel.</em></h2>
-      <span className="meta">Interactive demos / No audio</span>
+      <span className="meta">Interactive demos</span>
     </div>
     <BentoGrid>
       <BentoCard name="Music playback" className="playback night"><Player /></BentoCard>
@@ -52,14 +53,23 @@ export default function FeatureLab({ labRef }) {
       </BentoCard>
       <Filters /><Playlists />
       <BentoCard name="Lyrics" className="lyrics">
-        <div className="verses">{track.lines.map((line, i) => <p key={line} className={i === activeLine ? 'current' : ''}>{line}</p>)}</div>
-        <button className="text-action" onClick={() => send('toggle')}>{playing ? <Pause size={16} /> : <Play size={16} />}{track.name}</button>
+        {track.audio ? <SyncedLyrics audioRef={audioProps.ref} /> :
+          <div className="verses">{track.lines.map((line, i) => <p key={line} className={i === activeLine ? 'current' : ''}>{line}</p>)}</div>}
+        <button className="song-action" aria-label={(playing ? 'Pause ' : 'Play ') + track.name} onClick={() => send('toggle')}>
+          <img src={track.image} alt="" width="48" height="48" loading="lazy" />
+          <span><strong>{track.name}</strong><small>{track.artist}{!track.audio && ' / Demo'}</small></span>
+          <span className="song-icon">{playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}</span>
+        </button>
       </BentoCard>
       <BentoCard name="Autoplay" className="autoplay night">
-        <img src={next.image} width="540" height="540" alt="" loading="lazy" />
+        <img className="autoplay-cover" src={track.image} width="540" height="540" alt="" loading="lazy" />
         <button role="switch" aria-checked={autoplay} aria-label="Autoplay" onClick={() => send('auto')}><span /></button>
-        <div><p>{autoplay ? 'Up next' : 'Autoplay off'} / {next.artist}</p>
-          <button className="text-action" onClick={() => send('next')}>{next.name} <ArrowRight /></button></div>
+        <button className="song-action" aria-label={'Skip to ' + next.name + ' by ' + next.artist} onClick={() => send('next')}>
+          <img src={next.image} width="48" height="48" alt="" loading="lazy" />
+          <span><strong>{next.name}</strong><small>{next.artist}</small></span>
+          <span className="meta">{autoplay ? 'Up next' : 'Autoplay off'}</span>
+          <span className="song-icon"><ArrowRight size={23} /></span>
+        </button>
       </BentoCard>
     </BentoGrid>
   </section>;

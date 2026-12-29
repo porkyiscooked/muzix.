@@ -28,6 +28,8 @@
   --nav: clamp(.9375rem, 1.15cqi, 1rem);
   --meta: clamp(.6875rem, .94cqi, .8125rem);
 }
+html, #mobile-navigation { scrollbar-width:none; }
+html::-webkit-scrollbar, #mobile-navigation::-webkit-scrollbar { display:none; }
 body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }
 body, #root { min-width:0; }
 #root { container-type:inline-size; }

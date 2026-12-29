@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { featureSpecimens } from './editorialData';
 
 const details = {
-  '/play': ['Playback', 'Play a track by name.', 'Song name', '/play Midnight Drive'],
+  '/play': ['Playback', 'Play a track by name.', 'Song name', '/play Nasha Tera'],
   '/queue': ['Queue', 'View upcoming tracks.'],
   '/lyrics': ['Playback', 'Display available lyrics.'],
   '/autoplay': ['Queue', 'Keep music playing when the queue ends.'],
